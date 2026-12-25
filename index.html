@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://itunes.apple.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tonearm">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Tonearm</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  </svg>
+
+  <header>
+    <h1 class="visually-hidden">Tonearm</h1>
+    <form id="form" role="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="query" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Songs, artists, albums" aria-label="Search songs, artists, or albums">
+      <button id="clear" type="button" aria-label="Clear search" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </form>
+  </header>
+
+  <aside id="install" hidden>
+    <p><strong>Keep Tonearm on your phone</strong><br>In Safari, tap Share (it may be behind the ••• button), then Add to Home Screen.</p>
+    <button id="install-close" type="button" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </aside>
+
+  <main id="content"></main>
+
+  <footer id="footer">
+    <label for="country">Apple Music country</label>
+    <select id="country"></select>
+    <p>Songs play in Apple's Music app. Full songs need an Apple Music subscription. Tonearm isn't made by Apple.</p>
+  </footer>
+
+  <div id="opened" hidden>
+    <p>Didn't open in Music?</p>
+    <a id="opened-link" target="_blank" rel="noopener noreferrer">Open on the web</a>
+    <button id="opened-close" type="button" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <p id="status" class="visually-hidden" role="status"></p>
+  <noscript>Tonearm needs JavaScript to search for songs.</noscript>
+</body>
+</html>
