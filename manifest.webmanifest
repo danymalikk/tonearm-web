@@ -1,7 +1,7 @@
 {
   "name": "Tonearm",
   "short_name": "Tonearm",
-  "description": "Search for a song and play it in Apple Music.",
+  "description": "Search YouTube and play music in a small video player.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

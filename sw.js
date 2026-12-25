@@ -1,13 +1,15 @@
 // Keeps the page itself available offline. The network always wins, so updates arrive at once.
-const CACHE = "tonearm-1";
-const FILES = ["./", "styles.css", "app.js", "music.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"];
+const CACHE = "tonearm-2";
+const FILES = ["./", "styles.css", "app.js", "youtube.js", "player.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(caches.keys()
+    .then((names) => Promise.all(names.filter((name) => name.startsWith("tonearm-") && name !== CACHE).map((name) => caches.delete(name))))
+    .then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (event) => {

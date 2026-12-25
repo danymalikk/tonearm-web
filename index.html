@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://itunes.apple.com; base-uri 'none'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://www.googleapis.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
+  <!-- YouTube's player and a website-restricted key both need to know this site's address. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b0b0f">
   <meta name="color-scheme" content="dark">
@@ -25,36 +26,71 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8.5 7v10M15.5 7v10"/></symbol>
+    <symbol id="i-previous" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6.5v11L4 12zM20 6.5v11L12 12z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6.5v11l8-5.5zM4 6.5v11l8-5.5z"/></symbol>
   </svg>
 
-  <header>
+  <header id="header">
     <h1 class="visually-hidden">Tonearm</h1>
     <form id="form" role="search">
       <svg aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="query" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Songs, artists, albums" aria-label="Search songs, artists, or albums">
+      <input id="query" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search YouTube" aria-label="Search YouTube">
       <button id="clear" type="button" aria-label="Clear search" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </form>
   </header>
 
   <aside id="install" hidden>
-    <p><strong>Keep Tonearm on your phone</strong><br>In Safari, tap the menu button beside the address, then Share, then Add to Home Screen. Keep Open as Web App on.</p>
+    <p><strong>Add Tonearm to your Home Screen first</strong><br>In Safari, tap the menu button beside the address, then Share, then Add to Home Screen. Keep Open as Web App on. Then open Tonearm from its icon, because it doesn't share a saved key with Safari.</p>
     <button id="install-close" type="button" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </aside>
+
+  <section id="setup" hidden>
+    <h2>Connect YouTube search</h2>
+    <p>Searching YouTube needs a free key from Google. You only do this once.</p>
+    <ol>
+      <li>Open the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API page</a>, sign in, create a project if asked, and tap <strong>Enable</strong>.</li>
+      <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, then choose <strong>Create credentials</strong> and <strong>API key</strong>.</li>
+      <li>Restrict the key to the website <strong id="site"></strong> and to <strong>YouTube Data API v3</strong>.</li>
+      <li>Copy the key and paste it here.</li>
+    </ol>
+    <form id="key-form">
+      <input id="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" aria-label="YouTube key" aria-describedby="key-note">
+      <button id="key-save" type="submit">Save</button>
+    </form>
+    <p id="key-note" role="status"></p>
+    <p class="quiet">It stays free: no billing or card is needed, and Google allows 100 searches a day. The key is saved only on this device and sent only to Google.</p>
+    <button id="key-cancel" type="button" hidden>Keep my current key</button>
+  </section>
 
   <main id="content"></main>
 
   <footer id="footer">
-    <label for="country">Apple Music country</label>
-    <select id="country"></select>
-    <p>Songs play in Apple's Music app. Full songs need an Apple Music subscription. Tonearm isn't made by Apple.</p>
+    <button id="change-key" type="button">Change YouTube key</button>
+    <p>Search and videos come from YouTube. Using Tonearm means you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. Your key, recent searches and results from the last day are saved only on this device.</p>
   </footer>
 
-  <div id="opened" hidden>
-    <p>Didn't open in Music?</p>
-    <a id="opened-link" target="_blank" rel="noopener noreferrer">Open on the web</a>
-    <button id="opened-close" type="button" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-  </div>
+  <section id="player" aria-label="Player" hidden>
+    <div id="video-box"><div id="video"></div></div>
+    <div id="deck">
+      <div id="now">
+        <div><p id="now-title"></p><p id="now-channel"></p></div>
+        <button id="player-close" type="button" aria-label="Close player"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p id="player-note" role="status"></p>
+      <div id="timeline">
+        <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position">
+        <p id="times" aria-hidden="true"><span id="elapsed"></span><span id="left"></span></p>
+      </div>
+      <div id="buttons">
+        <button id="previous" type="button" aria-label="Previous"><svg aria-hidden="true"><use href="#i-previous"/></svg></button>
+        <button id="toggle" type="button" aria-label="Play"><svg aria-hidden="true"><use id="toggle-icon" href="#i-play"/></svg></button>
+        <button id="next" type="button" aria-label="Next"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+  </section>
   <p id="status" class="visually-hidden" role="status"></p>
-  <noscript>Tonearm needs JavaScript to search for songs.</noscript>
+  <noscript>Tonearm needs JavaScript to search YouTube.</noscript>
 </body>
 </html>
